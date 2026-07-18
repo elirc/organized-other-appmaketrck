@@ -1,0 +1,36 @@
+{
+    "name": "jeopardy-game",
+    "version": "1.0.0",
+    "description": "Jeopardy Game - Full Stack Application",
+    "private": true,
+    "scripts": {
+        "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install && cd ../e2e && npm install",
+
+        "dev:backend": "cd backend && npm run dev",
+        "dev:frontend": "cd frontend && npm run dev",
+        "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+
+        "test:e2e:db:up": "cd backend && npm run test:db:up",
+        "test:e2e:db:down": "cd backend && npm run test:db:down",
+        "test:e2e:db:reset": "cd backend && npm run test:db:reset",
+        "test:e2e:db:seed": "cd backend && npm run test:db:seed:e2e",
+        "test:e2e:setup": "npm run test:e2e:db:up && npm run test:e2e:db:reset && npm run test:e2e:db:seed",
+
+        "test:e2e:run": "cd e2e && npx playwright test",
+        "test:e2e:run:headed": "cd e2e && npx playwright test --headed",
+        "test:e2e:run:debug": "cd e2e && npx playwright test --debug",
+
+        "test:e2e": "npm run test:e2e:setup && npm run test:e2e:run",
+        "test:e2e:headed": "npm run test:e2e:setup && npm run test:e2e:run:headed",
+
+        "test:e2e:teardown": "npm run test:e2e:db:down",
+
+        "test:backend": "cd backend && npm run test:api",
+
+        "build:frontend": "cd frontend && npm run build",
+        "build:backend": "cd backend && npm run db:generate"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2"
+    }
+}

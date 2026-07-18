@@ -1,0 +1,131 @@
+// Prisma Schema for Jeopardy Game
+// This file defines all database models and relationships
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// GAME CONTENT MODELS
+// ============================================
+
+model Game {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  slug        String?   @unique  // Unique identifier for test fixtures
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  categories  Category[]
+  sessions    GameSession[]
+
+  @@map("games")
+}
+
+model Category {
+  id           Int       @id @default(autoincrement())
+  gameId       Int
+  name         String
+  displayOrder Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relations
+  game      Game       @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@map("categories")
+}
+
+model Question {
+  id            Int       @id @default(autoincrement())
+  categoryId    Int
+  clueText      String
+  answer        String
+  pointValue    Int
+  isDailyDouble Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  category        Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  answerAttempts  AnswerAttempt[]
+
+  @@map("questions")
+}
+
+// ============================================
+// GAME SESSION MODELS
+// ============================================
+
+// Note: SQLite doesn't support enums, using String instead
+// Valid SessionStatus values: WAITING, IN_PROGRESS, COMPLETED, CANCELLED
+// Valid RoundType values: JEOPARDY, DOUBLE_JEOPARDY, FINAL_JEOPARDY
+
+model GameSession {
+  id        Int      @id @default(autoincrement())
+  gameId    Int
+  status    String   @default("WAITING")  // WAITING, IN_PROGRESS, COMPLETED, CANCELLED
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+
+  // Relations
+  game    Game    @relation(fields: [gameId], references: [id])
+  players Player[]
+  rounds  Round[]
+
+  @@map("game_sessions")
+}
+
+model Player {
+  id           Int       @id @default(autoincrement())
+  sessionId    Int
+  name         String
+  score        Int       @default(0)
+  displayOrder Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  // Relations
+  session        GameSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  answerAttempts AnswerAttempt[]
+
+  @@map("players")
+}
+
+model Round {
+  id         Int      @id @default(autoincrement())
+  sessionId  Int
+  roundType  String   // JEOPARDY, DOUBLE_JEOPARDY, FINAL_JEOPARDY
+  isComplete Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("rounds")
+}
+
+model AnswerAttempt {
+  id            Int       @id @default(autoincrement())
+  playerId      Int
+  questionId    Int
+  response      String?
+  isCorrect     Boolean
+  pointsAwarded Int
+  attemptedAt   DateTime  @default(now())
+
+  // Relations
+  player   Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("answer_attempts")
+}

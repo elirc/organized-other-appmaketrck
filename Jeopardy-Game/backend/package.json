@@ -1,0 +1,54 @@
+{
+    "name": "jeopardy-backend",
+    "version": "1.0.0",
+    "description": "Backend API for Jeopardy web game",
+    "main": "src/app.js",
+    "scripts": {
+        "start": "node src/app.js",
+        "start:test": "cross-env NODE_ENV=test dotenv -e .env.test -- node src/app.js",
+        "dev": "nodemon src/app.js",
+        "db:generate": "prisma generate",
+        "db:migrate": "prisma migrate dev",
+        "db:push": "prisma db push",
+        "db:seed": "node prisma/seed.js",
+        "db:seed:e2e": "node prisma/seed-e2e.js",
+        "db:studio": "prisma studio",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:db:up": "docker-compose -f docker-compose.test.yml up -d",
+        "test:db:down": "docker-compose -f docker-compose.test.yml down -v",
+        "test:db:reset": "cross-env NODE_ENV=test dotenv -e .env.test -- npx prisma migrate reset --force",
+        "test:db:seed:e2e": "cross-env NODE_ENV=test dotenv -e .env.test -- node prisma/seed-e2e.js",
+        "test:api": "cross-env NODE_ENV=test vitest run --config vitest.config.js",
+        "test:api:watch": "cross-env NODE_ENV=test vitest --config vitest.config.js",
+        "pretest:api": "npm run test:db:reset",
+        "lint": "eslint src/",
+        "format": "prettier --write \"src/**/*.js\""
+    },
+    "dependencies": {
+        "@prisma/client": "^5.7.0",
+        "cors": "^2.8.5",
+        "dotenv": "^16.3.1",
+        "express": "^4.18.2",
+        "joi": "^17.11.0",
+        "morgan": "^1.10.0"
+    },
+    "devDependencies": {
+        "cross-env": "^7.0.3",
+        "dotenv-cli": "^7.3.0",
+        "eslint": "^8.56.0",
+        "nodemon": "^3.0.2",
+        "prettier": "^3.1.1",
+        "prisma": "^5.7.0",
+        "supertest": "^6.3.3",
+        "vitest": "^1.2.0"
+    },
+    "keywords": [
+        "jeopardy",
+        "game",
+        "trivia",
+        "api"
+    ],
+    "author": "",
+    "license": "MIT"
+}
